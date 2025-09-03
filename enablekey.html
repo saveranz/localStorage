@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modal Example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(2px);
+    }
+    .modal-content {
+      position: relative;
+      background-color: #ffffff;
+      margin: 8% auto;
+      padding: 0;
+      border: none;
+      width: 80%;
+      max-width: 480px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+      animation: animatetop 0.4s;
+      border-radius: 12px;
+    }
+    .modal-header {
+      padding: 14px 20px;
+      background: linear-gradient(90deg, #007bff, #0056b3);
+      color: white;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+    .modal-body {
+      padding: 20px;
+    }
+    .modal-footer {
+      padding: 12px 20px;
+      background: linear-gradient(90deg, #007bff, #0056b3);
+      color: white;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      text-align: right;
+    }
+    .close {
+      color: white;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close:hover {
+      color: #ddd;
+    }
+    @keyframes animatetop {
+      from {top: -300px; opacity: 0}
+      to {top: 0; opacity: 1}
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    input:focus, select:focus {
+      border-color: #007bff;
+      outline: none;
+      box-shadow: 0 0 5px rgba(0,123,255,0.5);
+    }
+    button.submit-btn {
+      background-color: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button.submit-btn:hover {
+      background-color: #0056b3;
+    }
+    /* Shake animation */
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-10px); }
+      80% { transform: translateX(10px); }
+      100% { transform: translateX(0); }
+    }
+    .shake {
+      animation: shake 0.4s;
+    }
+    /* Submitted data box */
+    #submittedData {
+      margin: 20px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="myModal" class="modal">
+    <div class="modal-content" id="modalContent">
+      <div class="modal-header">
+        <span class="close">&times;</span>
+        <h2>User Information</h2>
+      </div>
+      <div class="modal-body">
+        <form id="userForm" novalidate>
+          <input type="text" id="name" placeholder="Enter your name">
+          <input type="number" id="age" placeholder="Enter your age">
+          <select id="gender">
+            <option value="" disabled selected>Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="text" id="otherGender" placeholder="Please specify your gender" style="display:none;">
+          <div class="modal-footer">
+            <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="submittedData"></div>
+
+  <script>
+    var modal = document.getElementById("myModal");
+    var span = document.getElementsByClassName("close")[0];
+    var form = document.getElementById("userForm");
+    var modalContent = document.getElementById("modalContent");
+    var genderSelect = document.getElementById("gender");
+    var otherGenderInput = document.getElementById("otherGender");
+    var submittedData = document.getElementById("submittedData");
+
+    function openModal() {
+      modal.style.display = "block";
+      document.getElementById("name").focus();
+    }
+
+    span.onclick = function() {
+      modal.style.display = "none";
+    }
+
+    window.onclick = function(event) {
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+    }
+
+    genderSelect.addEventListener("change", function() {
+      if (this.value === "Other") {
+        otherGenderInput.style.display = "block";
+      } else {
+        otherGenderInput.style.display = "none";
+        otherGenderInput.value = "";
+      }
+    });
+
+    
+    function displayData(data) {
+      submittedData.innerHTML = `
+        <h3>Submitted Information</h3>
+        <p><strong>Name:</strong> ${data.name}</p>
+        <p><strong>Age:</strong> ${data.age}</p>
+        <p><strong>Gender:</strong> ${data.gender}</p>
+      `;
+    }
+
+   
+    window.onload = function() {
+      let saved = localStorage.getItem("userData");
+      if (saved) {
+        let userData = JSON.parse(saved);
+        displayData(userData);
+      }
+    };
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      let name = document.getElementById("name").value.trim();
+      let age = document.getElementById("age").value.trim();
+      let gender = document.getElementById("gender").value;
+      let otherGender = document.getElementById("otherGender").value.trim();
+
+      if (!name || !age || !gender || (gender === "Other" && !otherGender)) {
+        modalContent.classList.add("shake");
+        setTimeout(() => modalContent.classList.remove("shake"), 400);
+        return;
+      }
+
+      let finalGender = gender === "Other" ? otherGender : gender;
+
+     
+      let userData = { name, age, gender: finalGender };
+      localStorage.setItem("userData", JSON.stringify(userData));
+
+     
+      displayData(userData);
+
+      modal.style.display = "none"; 
+      form.reset(); 
+      otherGenderInput.style.display = "none";
+    });
+
+ 
+    const fields = document.querySelectorAll("#userForm input, #userForm select, #userForm button");
+    fields.forEach((field, index) => {
+      field.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (index < fields.length - 1) {
+            fields[index + 1].focus();
+          } else {
+            form.requestSubmit();
+          }
+        }
+        if (event.key === "Escape") {
+          if (field.tagName === "SELECT") {
+            field.selectedIndex = 0;
+          } else {
+            field.value = "";
+          }
+        }
+      });
+    });
+
+
+    document.addEventListener("keydown", function(event) {
+      if (event.altKey && event.key === "1" && modal.style.display === "block") {
+        form.reset();
+        otherGenderInput.style.display = "none";
+        document.getElementById("name").focus();
+      }
+      if (event.ctrlKey && event.altKey && (event.key === "n" || event.key === "N")) {
+        event.preventDefault();
+        openModal();
+      }
+    });
+  </script>
+
+</body>
+</html>
